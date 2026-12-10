@@ -33,6 +33,7 @@ class ExynosMPPModule : public ExynosMPP {
         virtual bool isSrcFormatSupported(struct exynos_image &src);
         virtual uint32_t getSrcMaxBlendingNum(struct exynos_image &src, struct exynos_image &dst);
         virtual bool hasEnoughCapa(DisplayInfo &display, struct exynos_image &src, struct exynos_image &dst, float totalUsedCapa) override;
+        virtual int64_t isSupported(DisplayInfo &display, struct exynos_image &src, struct exynos_image &dst) override;
 };
 
 #endif

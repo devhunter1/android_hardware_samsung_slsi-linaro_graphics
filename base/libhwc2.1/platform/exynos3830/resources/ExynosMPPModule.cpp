@@ -70,3 +70,25 @@ bool ExynosMPPModule::isSrcFormatSupported(struct exynos_image &src)
     }
     return ExynosMPP::isSrcFormatSupported(src);
 }
+
+int64_t ExynosMPPModule::isSupported(DisplayInfo &display, struct exynos_image &src, struct exynos_image &dst)
+{
+    int64_t ret = ExynosMPP::isSupported(display, src, dst);
+
+    if (mMPPType != MPP_TYPE_M2M ||
+        (ret != -(int64_t)eMPPExceedCanvasWidth && ret != -(int64_t)eMPPExceedCanvasHeight))
+        return ret;
+
+    /*
+     * The canvas check runs against mAssignedDisplayInfo, which is still reset while
+     * the MPP is being picked, so it rejects every layer for MSC. Check against the
+     * display the layer is placed on instead. It is the last check, so everything
+     * else already passed.
+     */
+    if (dst.x + dst.w > pixel_align(display.xres, getDstStrideAlignment(dst.exynosFormat.halFormat())))
+        return -eMPPExceedCanvasWidth;
+    if (dst.y + dst.h > pixel_align(display.yres, GET_M2M_DST_ALIGN(dst.exynosFormat.halFormat())))
+        return -eMPPExceedCanvasHeight;
+
+    return NO_ERROR;
+}
